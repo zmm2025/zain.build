@@ -1,46 +1,33 @@
-# Astro Starter Kit: Basics
+# zain.build
+
+My personal site: one page that lists the projects I'm working on, with a picture, a short description, links and a few GitHub stats for each.
+
+It is built with [Astro](https://astro.build) and published to GitHub Pages at [zain.build](https://zain.build).
+
+## Run it
+
+You need Node 22.12 or newer.
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+The site is then at `http://localhost:4321`. `npm run build` writes the finished site to `dist/`.
 
-## 🚀 Project Structure
+## Add a project
 
-Inside of your Astro project, you'll see the following folders and files:
+1. Put a picture in `src/assets/projects/`. It is shown at 16:10, so 1600×1000 works well.
+2. Add an entry to `src/data/projects.ts`. Set `repo` only when the repository is public, and `site` only when there is something to visit.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Name, role and social links are in `src/data/profile.ts`.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## GitHub stats
 
-## 🧞 Commands
+The last-updated date, commit count and language come from the GitHub API when the site is built (`src/lib/github.ts`). They are cached for an hour in `node_modules/.cache/` so the dev server doesn't run into the rate limit. Set `GITHUB_TOKEN` if you do hit it.
 
-All commands are run from the root of the project, from a terminal:
+## Deploy
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Every push to `main` builds and publishes the site (`.github/workflows/deploy.yml`). The same workflow also runs once a day so the stats stay current.
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+GitHub pauses scheduled workflows in a repository with no activity for 60 days. If that happens, turn the workflow back on from the Actions tab.
