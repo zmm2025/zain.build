@@ -1,0 +1,61 @@
+---
+import { getRepoStats } from '../lib/github';
+
+interface Props {
+	/** Repository as "owner/name". */
+	repo: string;
+}
+
+const stats = await getRepoStats(Astro.props.repo);
+
+const formatDate = new Intl.DateTimeFormat('en-GB', {
+	day: 'numeric',
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+---
+
+{
+	stats && (
+		<dl class="stats">
+			<div>
+				<dt>Updated</dt>
+				<dd>
+					<time datetime={stats.updated}>{formatDate.format(new Date(stats.updated))}</time>
+				</dd>
+			</div>
+			<div>
+				<dt>Commits</dt>
+				<dd>{stats.commits.toLocaleString('en')}</dd>
+			</div>
+			{stats.language && (
+				<div>
+					<dt>Language</dt>
+					<dd>{stats.language}</dd>
+				</div>
+			)}
+		</dl>
+	)
+}
+
+<style>
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.3;
+	}
+
+	dt {
+		opacity: 0.85;
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -1,0 +1,107 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+	/** "column" stacks the links, "row" lets them wrap side by side. */
+	layout?: 'column' | 'row';
+}
+
+const { layout = 'column' } = Astro.props;
+---
+
+<ul class:list={['socials', layout]}>
+	{
+		profile.socials.map((social) => (
+			<li>
+				{social.href ? (
+					<a href={social.href}>
+						<Icon name={social.icon} />
+						<span class="sr-only">{social.service}: </span>
+						{social.label}
+					</a>
+				) : (
+					<button type="button" data-copy={social.copy} title={`Copy ${social.service} username`}>
+						<Icon name={social.icon} />
+						<span class="sr-only">{social.service}: </span>
+						<span data-copy-label aria-live="polite">
+							{social.label}
+						</span>
+					</button>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+		const label = button.querySelector<HTMLElement>('[data-copy-label]');
+		const original = label?.textContent ?? '';
+		let reset: number | undefined;
+		button.addEventListener('click', async () => {
+			if (!label) return;
+			try {
+				await navigator.clipboard.writeText(button.dataset.copy ?? '');
+				label.textContent = 'Copied';
+			} catch {
+				label.textContent = 'Copy failed';
+			}
+			window.clearTimeout(reset);
+			reset = window.setTimeout(() => (label.textContent = original), 1500);
+		});
+	}
+</script>
+
+<style>
+	.socials {
+		display: flex;
+		gap: 0.5em 1.5em;
+	}
+
+	.column {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.row {
+		flex-wrap: wrap;
+	}
+
+	a,
+	button {
+		display: inline-flex;
+		gap: 0.55em;
+		align-items: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	a:hover,
+	button:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 0.08em;
+		text-underline-offset: 0.2em;
+	}
+
+	a:focus-visible,
+	button:focus-visible {
+		outline: 0.1875rem solid currentColor;
+		outline-offset: 0.25rem;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+</style>
