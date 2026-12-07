@@ -1,0 +1,72 @@
+---
+import type { Project } from '../data/projects';
+import { getRepoStats } from '../lib/github';
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+const repoStats = project.repo ? await getRepoStats(project.repo) : null;
+
+const formatDate = new Intl.DateTimeFormat('en-GB', {
+	day: 'numeric',
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+
+interface StatItem {
+	label: string;
+	value: string;
+	datetime?: string;
+}
+
+const items: StatItem[] = repoStats
+	? [
+			{
+				label: 'Updated',
+				value: formatDate.format(new Date(repoStats.updated)),
+				datetime: repoStats.updated,
+			},
+			{ label: 'Commits', value: repoStats.commits.toLocaleString('en') },
+			...(repoStats.language ? [{ label: 'Language', value: repoStats.language }] : []),
+		]
+	: (project.stats ?? []);
+---
+
+{
+	items.length > 0 && (
+		<dl class="stats">
+			{items.map((item) => (
+				<div>
+					<dt>{item.label}</dt>
+					<dd>
+						{item.datetime ? <time datetime={item.datetime}>{item.value}</time> : item.value}
+					</dd>
+				</div>
+			))}
+		</dl>
+	)
+}
+
+<style>
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.3;
+	}
+
+	dt {
+		opacity: 0.85;
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

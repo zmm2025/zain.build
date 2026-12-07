@@ -7,6 +7,11 @@ import fishOutOfWater from '../assets/projects/fish-out-of-water.webp';
 import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
 import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
 
+export interface ProjectStat {
+	label: string;
+	value: string;
+}
+
 export interface Project {
 	slug: string;
 	name: string;
@@ -19,6 +24,8 @@ export interface Project {
 	};
 	/** Public GitHub repository as "owner/name". Leave out for private repositories. */
 	repo?: string;
+	/** Custom label/value metadata shown at the foot of the patch when there is no public `repo`. */
+	stats?: ProjectStat[];
 	/**
 	 * How prominent the project is on the page: 1 is the top tier, then 2, 3 and so on. Lower numbers
 	 * come first and get the wider patch when they share a row with a higher number. Projects in the
@@ -37,6 +44,11 @@ export const projects: Project[] = [
 		name: 'ACMC Studios Website',
 		description:
 			'A website for an Etsy shop of 3D-printed tool holders, architecture models and more, rebuilt from the shop whenever a listing changes.',
+		stats: [
+			{ label: 'Status', value: 'In development' },
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Language', value: 'Astro' },
+		],
 		priority: 1,
 		image: acmcStudiosWebsite,
 		alt: 'A shop homepage with a slider of collections, led by Ryobi battery holders, above a row of featured 3D-printed products.',
@@ -58,6 +70,11 @@ export const projects: Project[] = [
 		name: 'Fix My Wishlist',
 		description:
 			'Put your Steam wishlist in order with quick head-to-head picks, and see which games should move up or down.',
+		stats: [
+			{ label: 'Status', value: 'In development' },
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Language', value: 'TypeScript' },
+		],
 		priority: 1,
 		image: fixMyWishlist,
 		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
