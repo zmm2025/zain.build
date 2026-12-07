@@ -33,27 +33,29 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		</header>
 
 		{
-			patches.map(({ project, span }, i) => (
-				<article class="patch project" style={`--h:${project.hue}; --span:${span}`}>
-					<a class="shot" href={primaryUrl(project)} tabindex="-1">
-						<Image
-							src={project.image}
-							alt={project.alt}
-							widths={[480, 800, 1200]}
-							sizes="(min-width: 62rem) 55vw, 100vw"
-							loading={i < 1 ? 'eager' : 'lazy'}
-						/>
-					</a>
-					<div class="label">
-						<h2>
-							<a href={primaryUrl(project)}>{project.name}</a>
-						</h2>
-						<p>{project.description}</p>
-						<ProjectLinks project={project} />
-					</div>
-					<ProjectStats project={project} />
-				</article>
-			))
+			patches.map(({ project, span }, i) => {
+				const url = primaryUrl(project);
+				const Shot = url ? 'a' : 'div';
+				return (
+					<article class="patch project" style={`--h:${project.hue}; --span:${span}`}>
+						<Shot class="shot" {...(url ? { href: url, tabindex: -1 } : {})}>
+							<Image
+								src={project.image}
+								alt={project.alt}
+								widths={[480, 800, 1200]}
+								sizes="(min-width: 62rem) 55vw, 100vw"
+								loading={i < 1 ? 'eager' : 'lazy'}
+							/>
+						</Shot>
+						<div class="label">
+							<h2>{url ? <a href={url}>{project.name}</a> : project.name}</h2>
+							<p>{project.description}</p>
+							<ProjectLinks project={project} />
+						</div>
+						<ProjectStats project={project} />
+					</article>
+				);
+			})
 		}
 	</main>
 </Layout>

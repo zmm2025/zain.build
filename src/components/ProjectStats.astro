@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../data/projects';
+import { formatFullDate, formatUpdatedDate } from '../lib/date';
 import { getRepoStats } from '../lib/github';
 
 interface Props {
@@ -9,25 +10,20 @@ interface Props {
 const { project } = Astro.props;
 const repoStats = project.repo ? await getRepoStats(project.repo) : null;
 
-const formatDate = new Intl.DateTimeFormat('en-GB', {
-	day: 'numeric',
-	month: 'short',
-	year: 'numeric',
-	timeZone: 'UTC',
-});
-
 interface StatItem {
 	label: string;
 	value: string;
 	datetime?: string;
+	title?: string;
 }
 
 const items: StatItem[] = repoStats
 	? [
 			{
 				label: 'Updated',
-				value: formatDate.format(new Date(repoStats.updated)),
+				value: formatUpdatedDate(repoStats.updated),
 				datetime: repoStats.updated,
+				title: formatFullDate(repoStats.updated),
 			},
 			{ label: 'Commits', value: repoStats.commits.toLocaleString('en') },
 			...(repoStats.language ? [{ label: 'Language', value: repoStats.language }] : []),
@@ -42,13 +38,29 @@ const items: StatItem[] = repoStats
 				<div>
 					<dt>{item.label}</dt>
 					<dd>
-						{item.datetime ? <time datetime={item.datetime}>{item.value}</time> : item.value}
+						{item.datetime ? (
+							<time datetime={item.datetime} title={item.title} data-relative-time>
+								{item.value}
+							</time>
+						) : (
+							item.value
+						)}
 					</dd>
 				</div>
 			))}
 		</dl>
 	)
 }
+
+<script>
+	import { formatUpdatedDate } from '../lib/date';
+
+	const now = new Date();
+	for (const el of document.querySelectorAll<HTMLTimeElement>('time[data-relative-time]')) {
+		const iso = el.getAttribute('datetime');
+		if (iso) el.textContent = formatUpdatedDate(iso, now);
+	}
+</script>
 
 <style>
 	.stats {
