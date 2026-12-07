@@ -4,11 +4,9 @@ export interface Social {
 	icon: IconName;
 	/** The service, read out to screen readers. */
 	service: string;
-	/** The handle or address shown next to the icon. */
+	/** The handle or address, read out to screen readers and shown in the tooltip. */
 	label: string;
-	href?: string;
-	/** For services with no profile link: the text copied when the handle is clicked. */
-	copy?: string;
+	href: string;
 }
 
 export const profile = {
@@ -17,7 +15,12 @@ export const profile = {
 	socials: [
 		{ icon: 'github', service: 'GitHub', label: '@zmm2025', href: 'https://github.com/zmm2025' },
 		{ icon: 'x', service: 'X', label: '@zmm_2025', href: 'https://x.com/zmm_2025' },
-		{ icon: 'discord', service: 'Discord', label: '@zmm2025', copy: 'zmm2025' },
+		{
+			icon: 'discord',
+			service: 'Discord',
+			label: '@zmm2025',
+			href: 'https://discord.com/users/393291589327519744',
+		},
 		{
 			icon: 'mail',
 			service: 'Email',
