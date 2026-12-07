@@ -5,6 +5,7 @@ import pocketdex from '../assets/projects/pocketdex.webp';
 import nestedPoliticalMap from '../assets/projects/nested-political-map.webp';
 import fishOutOfWater from '../assets/projects/fish-out-of-water.webp';
 import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
+import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
 
 export interface Project {
 	slug: string;
@@ -51,6 +52,16 @@ export const projects: Project[] = [
 		image: createDisplayWorks,
 		alt: 'A wall-sized flip-dot display in Minecraft showing a gear logo, driven by a cogwheel.',
 		hue: 90,
+	},
+	{
+		slug: 'fix-my-wishlist',
+		name: 'Fix My Wishlist',
+		description:
+			'Put your Steam wishlist in order with quick head-to-head picks, and see which games should move up or down.',
+		priority: 1,
+		image: fixMyWishlist,
+		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
+		hue: 205,
 	},
 	{
 		slug: 'pocketdex',
