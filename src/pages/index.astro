@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import ProjectLinks from '../components/ProjectLinks.astro';
-import RepoStats from '../components/RepoStats.astro';
+import ProjectStats from '../components/ProjectStats.astro';
 import Socials from '../components/Socials.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import portrait from '../assets/zain.png';
@@ -52,7 +52,7 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 							<p>{project.description}</p>
 							<ProjectLinks project={project} />
 						</div>
-						{project.repo && <RepoStats repo={project.repo} />}
+						<ProjectStats project={project} />
 					</article>
 				);
 			})
