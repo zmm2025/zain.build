@@ -19,6 +19,7 @@ The site is then at `http://localhost:4321`. `npm run build` writes the finished
 
 1. Put a picture in `src/assets/projects/`. It is shown at 16:10, so 1600×1000 works well.
 2. Add an entry to `src/data/projects.ts`. Set `repo` only when the repository is public, and `site` only when there is something to visit.
+3. Give it a `priority`: 1 is the top tier, then 2, 3 and so on. Lower numbers come first and get the wider patch when they share a row with a higher number. Projects in the same tier appear in the order they're listed in the file. The layout rules are in `src/lib/quilt.ts`.
 
 Name, role and social links are in `src/data/profile.ts`.
 

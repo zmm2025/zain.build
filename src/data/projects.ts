@@ -4,6 +4,7 @@ import createDisplayWorks from '../assets/projects/create-display-works.webp';
 import pocketdex from '../assets/projects/pocketdex.webp';
 import nestedPoliticalMap from '../assets/projects/nested-political-map.webp';
 import fishOutOfWater from '../assets/projects/fish-out-of-water.webp';
+import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
 
 export interface Project {
 	slug: string;
@@ -17,6 +18,12 @@ export interface Project {
 	};
 	/** Public GitHub repository as "owner/name". Leave out for private repositories. */
 	repo?: string;
+	/**
+	 * How prominent the project is on the page: 1 is the top tier, then 2, 3 and so on. Lower numbers
+	 * come first and get the wider patch when they share a row with a higher number. Projects in the
+	 * same tier keep their order in this file. See `layOutQuilt` in `src/lib/quilt.ts`.
+	 */
+	priority: number;
 	image: ImageMetadata;
 	alt: string;
 	/** OKLCH hue for designs that give each project its own color. */
@@ -25,15 +32,14 @@ export interface Project {
 
 export const projects: Project[] = [
 	{
-		slug: 'pollkadot',
-		name: 'Pollkadot',
+		slug: 'acmc-studios-website',
+		name: 'ACMC Studios Website',
 		description:
-			'US election results where every county is sized by its people instead of its land.',
-		site: { url: 'https://pollkadot.zain.build', host: 'pollkadot.zain.build' },
-		repo: 'zmm2025/Pollkadot',
-		image: pollkadot,
-		alt: 'A map of the 2024 presidential election drawn as circles, one per county, sized by population.',
-		hue: 350,
+			'A website for an Etsy shop of 3D-printed tool holders, architecture models and more, rebuilt from the shop whenever a listing changes.',
+		priority: 1,
+		image: acmcStudiosWebsite,
+		alt: 'A shop homepage with a slider of collections, led by Ryobi battery holders, above a row of featured 3D-printed products.',
+		hue: 115,
 	},
 	{
 		slug: 'create-display-works',
@@ -41,6 +47,7 @@ export const projects: Project[] = [
 		description:
 			'A Minecraft mod that adds flip-dot displays to Create factories, with more kinds of display on the way.',
 		repo: 'zmm2025/Create-Display-Works',
+		priority: 1,
 		image: createDisplayWorks,
 		alt: 'A wall-sized flip-dot display in Minecraft showing a gear logo, driven by a cogwheel.',
 		hue: 90,
@@ -51,13 +58,26 @@ export const projects: Project[] = [
 		description: 'Track your Pokémon TCG Pocket cards and see how close each set is to complete.',
 		site: { url: 'https://pocketdex.zain.build', host: 'pocketdex.zain.build' },
 		repo: 'zmm2025/pocketdex',
+		priority: 2,
 		image: pocketdex,
 		alt: 'A grid of Pokémon trading cards, each with a count of how many are owned.',
 		hue: 290,
 	},
 	{
+		slug: 'pollkadot',
+		name: 'Pollkadot',
+		description:
+			'US election results where every county is sized by its people instead of its land.',
+		site: { url: 'https://pollkadot.zain.build', host: 'pollkadot.zain.build' },
+		repo: 'zmm2025/Pollkadot',
+		priority: 2,
+		image: pollkadot,
+		alt: 'A map of the 2024 presidential election drawn as circles, one per county, sized by population.',
+		hue: 350,
+	},
+	{
 		slug: 'nested-political-map',
-		name: 'Nested political map',
+		name: 'Nested Political Map',
 		description:
 			'One picture of the US that reads as states from far away, counties up close and towns closer still.',
 		site: {
@@ -65,6 +85,7 @@ export const projects: Project[] = [
 			host: 'zmm2025.github.io/nested-political-map',
 		},
 		repo: 'zmm2025/nested-political-map',
+		priority: 3,
 		image: nestedPoliticalMap,
 		alt: 'A map of the United States where each state is a patchwork of similar colors.',
 		hue: 155,
@@ -75,6 +96,7 @@ export const projects: Project[] = [
 		description: 'A pixel-art game made with Drason and Max for Global Game Jam 2026.',
 		site: { url: 'https://ggj2026.zain.build', host: 'ggj2026.zain.build' },
 		repo: 'zmm2025/fish-out-of-water',
+		priority: 4,
 		image: fishOutOfWater,
 		alt: 'A small red fish floating above a sandy sea floor with pixel-art plants.',
 		hue: 230,

@@ -8,13 +8,11 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import portrait from '../assets/zain.png';
 import { profile } from '../data/profile';
 import { projects, primaryUrl } from '../data/projects';
+import { layOutQuilt } from '../lib/quilt';
 
-// Column spans on the 12-column grid, repeating every four projects.
-// The intro takes 5, so the rows read 5+7, 7+5, 5+7 and so on.
-const spans = [7, 7, 5, 5];
-// An odd number of projects with the intro fills every row. An even number leaves the last one alone, so it takes the full row.
-const spanFor = (i: number) =>
-	projects.length % 2 === 0 && i === projects.length - 1 ? 12 : spans[i % spans.length];
+// The intro comes first, then the projects by priority (see `layOutQuilt`).
+const [intro, ...rest] = layOutQuilt(projects);
+const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span }] : []));
 ---
 
 <Layout
@@ -22,7 +20,7 @@ const spanFor = (i: number) =>
 	themeColor="#17151c"
 >
 	<main class="quilt">
-		<header class="patch intro">
+		<header class="patch intro" style={`--span:${intro.span}`}>
 			<div class="who">
 				<div class="top">
 					<Image class="portrait" src={portrait} alt="" width={224} height={224} loading="eager" />
@@ -35,8 +33,8 @@ const spanFor = (i: number) =>
 		</header>
 
 		{
-			projects.map((project, i) => (
-				<article class="patch project" style={`--h:${project.hue}; --span:${spanFor(i)}`}>
+			patches.map(({ project, span }, i) => (
+				<article class="patch project" style={`--h:${project.hue}; --span:${span}`}>
 					<a class="shot" href={primaryUrl(project)} tabindex="-1">
 						<Image
 							src={project.image}
@@ -110,7 +108,7 @@ const spanFor = (i: number) =>
 
 	/* The intro is dark in both themes. */
 	.intro {
-		--span: 5;
+		container-type: inline-size;
 		justify-content: space-between;
 		gap: 2.5rem;
 		background: var(--ink);
@@ -133,7 +131,8 @@ const spanFor = (i: number) =>
 	.intro h1 {
 		margin-top: clamp(1.25rem, 2.4vw, 2rem);
 		font-family: 'Unbounded', system-ui, sans-serif;
-		font-size: clamp(3.5rem, 9vw, 8.5rem);
+		/* Shrinks with the patch too, so the name still fits when the intro is in a row of three. */
+		font-size: clamp(3.5rem, min(9vw, 24cqi), 8.5rem);
 		font-weight: 800;
 		line-height: 0.9;
 		letter-spacing: -0.04em;
