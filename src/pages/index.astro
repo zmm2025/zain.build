@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
 import ProjectLinks from '../components/ProjectLinks.astro';
 import ProjectStats from '../components/ProjectStats.astro';
 import Socials from '../components/Socials.astro';
@@ -69,11 +70,18 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 			})
 		}
 	</main>
+	<Footer />
 </Layout>
 
 <style>
 	:global(html) {
 		background: #17151c;
+	}
+
+	:global(body) {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
 	}
 
 	.quilt {
@@ -86,8 +94,8 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		--patch-text: var(--ink);
 
 		display: grid;
+		flex: 1;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
-		min-height: 100vh;
 		background: var(--ink);
 		color: var(--ink);
 		font-family: 'Rethink Sans', system-ui, sans-serif;
