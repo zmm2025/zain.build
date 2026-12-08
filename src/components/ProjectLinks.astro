@@ -12,7 +12,7 @@ const { project } = Astro.props;
 <p class="links">
 	{
 		project.site && (
-			<a href={project.site.url}>
+			<a href={project.site.url} target="_blank" rel="noopener noreferrer">
 				<Icon name="link" />
 				{project.site.host}
 			</a>
@@ -20,7 +20,7 @@ const { project } = Astro.props;
 	}
 	{
 		project.repo && (
-			<a href={repoUrl(project.repo)}>
+			<a href={repoUrl(project.repo)} target="_blank" rel="noopener noreferrer">
 				<Icon name="github" />
 				<span class="sr-only">{project.name} on </span>GitHub
 			</a>

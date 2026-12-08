@@ -10,7 +10,13 @@ import { profile } from '../data/profile';
 			const name = `${social.service}: ${social.label}`;
 			return (
 				<li>
-					<a href={social.href} aria-label={name} title={name}>
+					<a
+						href={social.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={name}
+						title={name}
+					>
 						<Icon name={social.icon} />
 					</a>
 				</li>
