@@ -1,9 +1,14 @@
 import type { ImageMetadata } from 'astro';
+import type { IconName } from '../components/Icon.astro';
 import pollkadot from '../assets/projects/pollkadot.webp';
+import pollkadotVideo from '../assets/projects/pollkadot.mp4';
 import createDisplayWorks from '../assets/projects/create-display-works.webp';
 import pocketdex from '../assets/projects/pocketdex.webp';
+import pocketdexVideo from '../assets/projects/pocketdex.mp4';
 import nestedPoliticalMap from '../assets/projects/nested-political-map.webp';
+import nestedPoliticalMapVideo from '../assets/projects/nested-political-map.mp4';
 import fishOutOfWater from '../assets/projects/fish-out-of-water.webp';
+import fishOutOfWaterVideo from '../assets/projects/fish-out-of-water.mp4';
 import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
 import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
 
@@ -21,6 +26,10 @@ export interface Project {
 		url: string;
 		/** The address as people read it, without the protocol. */
 		host: string;
+		/** Action-oriented button label (defaults to "Visit site"). */
+		label?: string;
+		/** Leading icon shown inside the primary button (defaults to "link"). */
+		icon?: IconName;
 	};
 	/** Public GitHub repository as "owner/name". Leave out for private repositories. */
 	repo?: string;
@@ -33,6 +42,8 @@ export interface Project {
 	 */
 	priority: number;
 	image: ImageMetadata;
+	/** Optional silent MP4 hover preview URL (e.g. an imported `.mp4` asset). Falls back to zoom when omitted. */
+	video?: string;
 	alt: string;
 	/** OKLCH hue for designs that give each project its own color. */
 	hue: number;
@@ -84,10 +95,16 @@ export const projects: Project[] = [
 		name: 'PocketDex',
 		description:
 			'A companion app for Pokémon TCG Pocket that tracks your collection and helps you decide which pack to open next.',
-		site: { url: 'https://pocketdex.zain.build', host: 'pocketdex.zain.build' },
+		site: {
+			url: 'https://pocketdex.zain.build',
+			host: 'pocketdex.zain.build',
+			label: 'Open app',
+			icon: 'globe',
+		},
 		repo: 'zmm2025/pocketdex',
 		priority: 2,
 		image: pocketdex,
+		video: pocketdexVideo,
 		alt: 'A grid of Pokémon TCG Pocket cards, each badged with the number of copies owned.',
 		hue: 290,
 	},
@@ -96,10 +113,16 @@ export const projects: Project[] = [
 		name: 'Pollkadot',
 		description:
 			'An interactive map of US election results where counties are scaled by population instead of land mass.',
-		site: { url: 'https://pollkadot.zain.build', host: 'pollkadot.zain.build' },
+		site: {
+			url: 'https://pollkadot.zain.build',
+			host: 'pollkadot.zain.build',
+			label: 'Explore map',
+			icon: 'map',
+		},
 		repo: 'zmm2025/Pollkadot',
 		priority: 2,
 		image: pollkadot,
+		video: pollkadotVideo,
 		alt: 'A map of the 2024 US presidential election drawn as circles, one per county, scaled by population and colored by vote share.',
 		hue: 350,
 	},
@@ -111,10 +134,13 @@ export const projects: Project[] = [
 		site: {
 			url: 'https://zmm2025.github.io/nested-political-map/',
 			host: 'zmm2025.github.io/nested-political-map',
+			label: 'Explore map',
+			icon: 'map',
 		},
 		repo: 'zmm2025/nested-political-map',
 		priority: 3,
 		image: nestedPoliticalMap,
+		video: nestedPoliticalMapVideo,
 		alt: 'A map of the United States where each state is filled with a patchwork of similar shades.',
 		hue: 155,
 	},
@@ -123,10 +149,16 @@ export const projects: Project[] = [
 		name: 'Fish Out of Water',
 		description:
 			'A small pixel-art game prototype made with Drason and Max for Global Game Jam 2026.',
-		site: { url: 'https://ggj2026.zain.build', host: 'ggj2026.zain.build' },
+		site: {
+			url: 'https://ggj2026.zain.build',
+			host: 'ggj2026.zain.build',
+			label: 'Play game',
+			icon: 'play',
+		},
 		repo: 'zmm2025/fish-out-of-water',
 		priority: 4,
 		image: fishOutOfWater,
+		video: fishOutOfWaterVideo,
 		alt: 'A small red pixel-art fish swimming above a sandy seafloor lined with plants and coral.',
 		hue: 230,
 	},
@@ -134,6 +166,8 @@ export const projects: Project[] = [
 
 export const repoUrl = (repo: string) => `https://github.com/${repo}`;
 
-/** Where a project's picture and name link to: its site if it has one, otherwise its repository. */
-export const primaryUrl = (project: Project) =>
-	project.site?.url ?? (project.repo ? repoUrl(project.repo) : undefined);
+/** Where a project's picture links to: its live site, if it has one (never the GitHub repo). */
+export const primaryUrl = (project: Project) => project.site?.url;
+
+/** Short host/destination text shown on the screenshot hover badge. */
+export const primaryHost = (project: Project) => project.site?.host;

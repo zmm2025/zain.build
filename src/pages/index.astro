@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 import ProjectLinks from '../components/ProjectLinks.astro';
 import ProjectStats from '../components/ProjectStats.astro';
 import Socials from '../components/Socials.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import portrait from '../assets/zain.png';
 import { profile } from '../data/profile';
-import { projects, primaryUrl } from '../data/projects';
+import { projects, primaryUrl, primaryHost } from '../data/projects';
 import { layOutQuilt } from '../lib/quilt';
 
 // The intro comes first, then the projects by priority (see `layOutQuilt`).
@@ -35,11 +36,13 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		{
 			patches.map(({ project, span }, i) => {
 				const url = primaryUrl(project);
+				const host = primaryHost(project);
 				const Shot = url ? 'a' : 'div';
 				return (
 					<article class="patch project" style={`--h:${project.hue}; --span:${span}`}>
 						<Shot
 							class="shot"
+							data-has-video={project.video ? '' : undefined}
 							{...(url ? { href: url, target: '_blank', rel: 'noopener noreferrer', tabindex: -1 } : {})}
 						>
 							<Image
@@ -49,17 +52,27 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 								sizes="(min-width: 62rem) 55vw, 100vw"
 								loading={i < 1 ? 'eager' : 'lazy'}
 							/>
+							{project.video && (
+								<video
+									class="shot-video"
+									data-src={project.video}
+									muted
+									loop
+									playsinline
+									preload="none"
+									aria-hidden="true"
+									tabindex="-1"
+								/>
+							)}
+							{url && host && (
+								<span class="shot-badge" aria-hidden="true">
+									<span class="shot-host">{host}</span>
+									<Icon name="arrowUpRight" />
+								</span>
+							)}
 						</Shot>
 						<div class="label">
-							<h2>
-								{
-									url ? (
-										<a href={url} target="_blank" rel="noopener noreferrer">{project.name}</a>
-									) : (
-										project.name
-									)
-								}
-							</h2>
+							<h2>{project.name}</h2>
 							<p>{project.description}</p>
 							<ProjectLinks project={project} />
 						</div>
@@ -70,6 +83,43 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		}
 	</main>
 </Layout>
+
+<script>
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	for (const shot of document.querySelectorAll<HTMLElement>('.shot[data-has-video]')) {
+		const video = shot.querySelector<HTMLVideoElement>('video.shot-video');
+		if (!video) continue;
+
+		const stop = () => {
+			delete video.dataset.playing;
+			video.pause();
+		};
+
+		video.addEventListener('playing', () => {
+			if (shot.matches(':hover')) video.dataset.playing = '';
+		});
+
+		video.addEventListener('error', () => {
+			// Fall back cleanly to the static image zoom if a clip fails to load.
+			delete shot.dataset.hasVideo;
+			stop();
+		});
+
+		shot.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'touch' || reducedMotion.matches) return;
+			if (!video.src && video.dataset.src) {
+				video.src = video.dataset.src;
+			}
+			if (video.readyState >= 2) {
+				video.dataset.playing = '';
+			}
+			video.play().catch(() => {});
+		});
+
+		shot.addEventListener('pointerleave', stop);
+	}
+</script>
 
 <style>
 	:global(html) {
@@ -84,6 +134,13 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		--patch-lightness: 0.84;
 		--patch-chroma: 0.12;
 		--patch-text: var(--ink);
+		--patch-primary-l: 0.36;
+		--patch-primary-c: 0.16;
+		--patch-primary-hover-l: 0.28;
+		--patch-primary-hover-c: 0.14;
+		--patch-primary-text: var(--light);
+		--shot-badge-bg: var(--light);
+		--shot-badge-text: var(--ink);
 
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -101,6 +158,13 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 			--patch-lightness: 0.34;
 			--patch-chroma: 0.09;
 			--patch-text: var(--light);
+			--patch-primary-l: 0.8;
+			--patch-primary-c: 0.14;
+			--patch-primary-hover-l: 0.87;
+			--patch-primary-hover-c: 0.13;
+			--patch-primary-text: var(--ink);
+			--shot-badge-bg: var(--ink);
+			--shot-badge-text: var(--light);
 		}
 	}
 
@@ -108,6 +172,13 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		--patch-lightness: 0.34;
 		--patch-chroma: 0.09;
 		--patch-text: var(--light);
+		--patch-primary-l: 0.8;
+		--patch-primary-c: 0.14;
+		--patch-primary-hover-l: 0.87;
+		--patch-primary-hover-c: 0.13;
+		--patch-primary-text: var(--ink);
+		--shot-badge-bg: var(--ink);
+		--shot-badge-text: var(--light);
 	}
 
 	/* Patches touch with no gaps, borders or shadows. Only the color changes. */
@@ -157,14 +228,81 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 	}
 
 	.project {
+		--patch-primary-bg: oklch(var(--patch-primary-l) var(--patch-primary-c) var(--h));
+		--patch-primary-hover-bg: oklch(
+			var(--patch-primary-hover-l) var(--patch-primary-hover-c) var(--h)
+		);
 		background: oklch(var(--patch-lightness) var(--patch-chroma) var(--h));
 		color: var(--patch-text);
+	}
+
+	.shot {
+		position: relative;
+		display: block;
+		overflow: hidden;
+		color: inherit;
+		text-decoration: none;
 	}
 
 	.shot img {
 		width: 100%;
 		aspect-ratio: 16 / 10;
 		object-fit: cover;
+		transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* Zoom on hover when the project does not have a hover video clip. */
+	a.shot:not([data-has-video]):hover img {
+		transform: scale(1.045);
+	}
+
+	.shot-video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 220ms ease;
+	}
+
+	.shot-video[data-playing] {
+		opacity: 1;
+	}
+
+	.shot-badge {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35em;
+		max-width: 100%;
+		padding: 0.45rem 0.7rem;
+		background: var(--shot-badge-bg);
+		color: var(--shot-badge-text);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		line-height: 1;
+		transform: translateY(100%);
+		transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.shot-host {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.shot-badge :global(.icon) {
+		width: 0.95em;
+		height: 0.95em;
+	}
+
+	a.shot:hover .shot-badge {
+		transform: translateY(0);
 	}
 
 	.label h2 {
@@ -175,31 +313,27 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		letter-spacing: -0.02em;
 	}
 
-	.label h2 a {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.label h2 a:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 0.08em;
-		text-underline-offset: 0.15em;
-	}
-
-	.label h2 a:focus-visible {
-		outline: 0.1875rem solid currentColor;
-		outline-offset: 0.1875rem;
-	}
-
 	.label p {
 		max-width: 46ch;
-		margin: 0.5rem 0 0.875rem;
+		margin: 0.5rem 0 0;
 	}
 
 	/* In a row of two, the narrower patch is taller than its picture needs. The stats sit at its foot. */
 	.project :global(.stats) {
 		margin-top: auto;
 		padding-top: 0.5rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.shot img,
+		.shot-video,
+		.shot-badge {
+			transition: none;
+		}
+
+		a.shot:not([data-has-video]):hover img {
+			transform: none;
+		}
 	}
 
 	@media (max-width: 62rem) {
