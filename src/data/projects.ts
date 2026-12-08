@@ -43,7 +43,7 @@ export const projects: Project[] = [
 		slug: 'acmc-studios-website',
 		name: 'ACMC Studios Website',
 		description:
-			'A website for an Etsy shop of 3D-printed tool holders, architecture models and more, rebuilt from the shop whenever a listing changes.',
+			"A custom storefront website for ACMC Studios that stays in sync with the shop's Etsy catalog.",
 		stats: [
 			{ label: 'Source', value: 'Private' },
 			{ label: 'Status', value: 'In development' },
@@ -51,14 +51,13 @@ export const projects: Project[] = [
 		],
 		priority: 1,
 		image: acmcStudiosWebsite,
-		alt: 'A shop homepage with a slider of collections, led by Ryobi battery holders, above a row of featured 3D-printed products.',
+		alt: 'A storefront homepage with a carousel of product collections, led by Ryobi battery holders, above a row of featured items.',
 		hue: 115,
 	},
 	{
 		slug: 'create-display-works',
 		name: 'Create: Display Works',
-		description:
-			'A Minecraft mod that adds flip-dot displays to Create factories, with more kinds of display on the way.',
+		description: 'A Minecraft mod that adds new display hardware to Create factories.',
 		repo: 'zmm2025/Create-Display-Works',
 		priority: 1,
 		image: createDisplayWorks,
@@ -69,7 +68,7 @@ export const projects: Project[] = [
 		slug: 'fix-my-wishlist',
 		name: 'Fix My Wishlist',
 		description:
-			'Put your Steam wishlist in order with quick head-to-head picks, and see which games should move up or down.',
+			'An online tool that helps you re-rank and reorder your Steam wishlist through quick head-to-head picks.',
 		stats: [
 			{ label: 'Source', value: 'Private' },
 			{ label: 'Status', value: 'In development' },
@@ -83,31 +82,32 @@ export const projects: Project[] = [
 	{
 		slug: 'pocketdex',
 		name: 'PocketDex',
-		description: 'Track your Pokémon TCG Pocket cards and see how close each set is to complete.',
+		description:
+			'A companion app for Pokémon TCG Pocket that tracks your collection and helps you decide which pack to open next.',
 		site: { url: 'https://pocketdex.zain.build', host: 'pocketdex.zain.build' },
 		repo: 'zmm2025/pocketdex',
 		priority: 2,
 		image: pocketdex,
-		alt: 'A grid of Pokémon trading cards, each with a count of how many are owned.',
+		alt: 'A grid of Pokémon TCG Pocket cards, each badged with the number of copies owned.',
 		hue: 290,
 	},
 	{
 		slug: 'pollkadot',
 		name: 'Pollkadot',
 		description:
-			'US election results where every county is sized by its people instead of its land.',
+			'An interactive map of US election results where counties are scaled by population instead of land mass.',
 		site: { url: 'https://pollkadot.zain.build', host: 'pollkadot.zain.build' },
 		repo: 'zmm2025/Pollkadot',
 		priority: 2,
 		image: pollkadot,
-		alt: 'A map of the 2024 presidential election drawn as circles, one per county, sized by population.',
+		alt: 'A map of the 2024 US presidential election drawn as circles, one per county, scaled by population and colored by vote share.',
 		hue: 350,
 	},
 	{
 		slug: 'nested-political-map',
 		name: 'Nested Political Map',
 		description:
-			'One picture of the US that reads as states from far away, counties up close and towns closer still.',
+			'A static map of the US where states resolve into counties and towns as you zoom in.',
 		site: {
 			url: 'https://zmm2025.github.io/nested-political-map/',
 			host: 'zmm2025.github.io/nested-political-map',
@@ -115,18 +115,19 @@ export const projects: Project[] = [
 		repo: 'zmm2025/nested-political-map',
 		priority: 3,
 		image: nestedPoliticalMap,
-		alt: 'A map of the United States where each state is a patchwork of similar colors.',
+		alt: 'A map of the United States where each state is filled with a patchwork of similar shades.',
 		hue: 155,
 	},
 	{
 		slug: 'fish-out-of-water',
 		name: 'Fish Out of Water',
-		description: 'A pixel-art game made with Drason and Max for Global Game Jam 2026.',
+		description:
+			'A small pixel-art game prototype made with Drason and Max for Global Game Jam 2026.',
 		site: { url: 'https://ggj2026.zain.build', host: 'ggj2026.zain.build' },
 		repo: 'zmm2025/fish-out-of-water',
 		priority: 4,
 		image: fishOutOfWater,
-		alt: 'A small red fish floating above a sandy sea floor with pixel-art plants.',
+		alt: 'A small red pixel-art fish swimming above a sandy seafloor lined with plants and coral.',
 		hue: 230,
 	},
 ];
