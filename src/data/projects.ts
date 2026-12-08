@@ -45,8 +45,8 @@ export const projects: Project[] = [
 		description:
 			'A website for an Etsy shop of 3D-printed tool holders, architecture models and more, rebuilt from the shop whenever a listing changes.',
 		stats: [
-			{ label: 'Status', value: 'In development' },
 			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'In development' },
 			{ label: 'Language', value: 'Astro' },
 		],
 		priority: 1,
@@ -71,8 +71,8 @@ export const projects: Project[] = [
 		description:
 			'Put your Steam wishlist in order with quick head-to-head picks, and see which games should move up or down.',
 		stats: [
-			{ label: 'Status', value: 'In development' },
 			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'In development' },
 			{ label: 'Language', value: 'TypeScript' },
 		],
 		priority: 1,
