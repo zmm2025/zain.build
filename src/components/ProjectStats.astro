@@ -1,15 +1,17 @@
 ---
 import Icon, { type IconName } from './Icon.astro';
-import type { Project } from '../data/projects';
+import type { Project, ProjectStat } from '../data/projects';
 import { formatFullDate, formatUpdatedDate } from '../lib/date';
 import { getRepoStats } from '../lib/github';
 
 interface Props {
-	project: Project;
+	project?: Pick<Project, 'repo' | 'stats'>;
+	repo?: string;
+	stats?: ProjectStat[];
 }
 
-const { project } = Astro.props;
-const repoStats = project.repo ? await getRepoStats(project.repo) : null;
+const { project, repo = project?.repo, stats = project?.stats } = Astro.props;
+const repoStats = repo ? await getRepoStats(repo) : null;
 
 const languageIcons: Record<string, IconName> = {
 	astro: 'astro',
@@ -76,7 +78,7 @@ const items: StatItem[] = repoStats
 					})()
 				: []),
 		]
-	: (project.stats ?? []).map((stat) => ({
+	: (stats ?? []).map((stat) => ({
 			...stat,
 			icon: iconForStat(stat.label, stat.value),
 			srPrefix: stat.label,

@@ -17,6 +17,12 @@ export interface ProjectStat {
 	value: string;
 }
 
+export interface ProjectLink {
+	label: string;
+	url: string;
+	icon?: IconName;
+}
+
 export interface Project {
 	slug: string;
 	name: string;
@@ -33,6 +39,8 @@ export interface Project {
 	};
 	/** Public GitHub repository as "owner/name". Leave out for private repositories. */
 	repo?: string;
+	/** Additional external links shown alongside the site and repository links. */
+	links?: ProjectLink[];
 	/** Custom label/value metadata shown at the foot of the patch when there is no public `repo`. */
 	stats?: ProjectStat[];
 	/**
@@ -156,6 +164,13 @@ export const projects: Project[] = [
 			icon: 'play',
 		},
 		repo: 'zmm2025/fish-out-of-water',
+		links: [
+			{
+				label: 'Global Game Jam',
+				url: 'https://globalgamejam.org/games/2026/fish-out-water-1',
+				icon: 'ggj',
+			},
+		],
 		priority: 4,
 		image: fishOutOfWater,
 		video: fishOutOfWaterVideo,

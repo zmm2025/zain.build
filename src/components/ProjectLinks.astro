@@ -26,19 +26,29 @@ const primary: LinkAction | null = project.site
 		}
 	: null;
 
-const secondary: LinkAction | null = project.repo
-	? {
-			href: repoUrl(project.repo),
-			label: 'GitHub',
-			srPrefix: `${project.name} on `,
-			icon: 'github',
-			title: `github.com/${project.repo}`,
-		}
-	: null;
+const secondaryLinks: LinkAction[] = [
+	...(project.links ?? []).map((link) => ({
+		href: link.url,
+		label: link.label,
+		srPrefix: `${project.name} on `,
+		icon: link.icon ?? 'link',
+	})),
+	...(project.repo
+		? [
+				{
+					href: repoUrl(project.repo),
+					label: 'GitHub',
+					srPrefix: `${project.name} on `,
+					icon: 'github' as IconName,
+					title: `github.com/${project.repo}`,
+				},
+			]
+		: []),
+];
 ---
 
 {
-	(primary || secondary) && (
+	(primary || secondaryLinks.length > 0) && (
 		<div class="links">
 			{primary && (
 				<a
@@ -60,26 +70,26 @@ const secondary: LinkAction | null = project.repo
 					</span>
 				</a>
 			)}
-			{secondary && (
+			{secondaryLinks.map((link) => (
 				<a
 					class="btn secondary"
-					href={secondary.href}
+					href={link.href}
 					target="_blank"
 					rel="noopener noreferrer"
-					title={secondary.title}
+					title={link.title}
 				>
 					<span class="content">
-						<Icon name={secondary.icon} />
+						<Icon name={link.icon} />
 						<span>
-							{secondary.srPrefix && <span class="sr-only">{secondary.srPrefix}</span>}
-							{secondary.label}
+							{link.srPrefix && <span class="sr-only">{link.srPrefix}</span>}
+							{link.label}
 						</span>
 					</span>
 					<span class="arrow" aria-hidden="true">
 						<Icon name="arrowUpRight" />
 					</span>
 				</a>
-			)}
+			))}
 		</div>
 	)
 }
