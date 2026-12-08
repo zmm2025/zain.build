@@ -24,6 +24,7 @@ const options: { value: string; label: string; icon: IconName }[] = [
 <script is:inline>
 	(() => {
 		const root = document.documentElement;
+		const colorScheme = document.querySelector('meta[name="color-scheme"]');
 		const button = document.querySelector('button.theme');
 		const order = [...button.querySelectorAll('.choice')].map((choice) => ({
 			value: choice.dataset.value,
@@ -44,6 +45,7 @@ const options: { value: string; label: string; icon: IconName }[] = [
 			const choice = order[(index + 1) % order.length].value;
 			if (choice === 'system') delete root.dataset.theme;
 			else root.dataset.theme = choice;
+			colorScheme?.setAttribute('content', choice === 'system' ? 'light dark' : choice);
 			show(choice);
 			try {
 				if (choice === 'system') localStorage.removeItem('theme');
