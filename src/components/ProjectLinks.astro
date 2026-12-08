@@ -11,6 +11,14 @@ const { project } = Astro.props;
 
 <p class="links">
 	{
+		project.links?.map((link) => (
+			<a href={link.url} target="_blank" rel="noopener noreferrer">
+				<Icon name={link.icon ?? 'link'} />
+				<span class="sr-only">{project.name} on </span>{link.label}
+			</a>
+		))
+	}
+	{
 		project.site && (
 			<a href={project.site.url} target="_blank" rel="noopener noreferrer">
 				<Icon name="link" />
