@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import type { IconName } from '../components/Icon.astro';
 import pollkadot from '../assets/projects/pollkadot.webp';
 import createDisplayWorks from '../assets/projects/create-display-works.webp';
 import pocketdex from '../assets/projects/pocketdex.webp';
@@ -10,6 +11,12 @@ import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
 export interface ProjectStat {
 	label: string;
 	value: string;
+}
+
+export interface ProjectLink {
+	label: string;
+	url: string;
+	icon?: IconName;
 }
 
 export interface Project {
@@ -24,6 +31,8 @@ export interface Project {
 	};
 	/** Public GitHub repository as "owner/name". Leave out for private repositories. */
 	repo?: string;
+	/** Additional external links shown alongside the site and repository links. */
+	links?: ProjectLink[];
 	/** Custom label/value metadata shown at the foot of the patch when there is no public `repo`. */
 	stats?: ProjectStat[];
 	/**
@@ -125,6 +134,13 @@ export const projects: Project[] = [
 			'A small pixel-art game prototype made with Drason and Max for Global Game Jam 2026.',
 		site: { url: 'https://ggj2026.zain.build', host: 'ggj2026.zain.build' },
 		repo: 'zmm2025/fish-out-of-water',
+		links: [
+			{
+				label: 'Global Game Jam',
+				url: 'https://globalgamejam.org/games/2026/fish-out-water-1',
+				icon: 'ggj',
+			},
+		],
 		priority: 4,
 		image: fishOutOfWater,
 		alt: 'A small red pixel-art fish swimming above a sandy seafloor lined with plants and coral.',
@@ -134,6 +150,6 @@ export const projects: Project[] = [
 
 export const repoUrl = (repo: string) => `https://github.com/${repo}`;
 
-/** Where a project's picture and name link to: its site if it has one, otherwise its repository. */
+/** Where a project's picture and name link to: its site if it has one, otherwise its repository or first link. */
 export const primaryUrl = (project: Project) =>
-	project.site?.url ?? (project.repo ? repoUrl(project.repo) : undefined);
+	project.site?.url ?? (project.repo ? repoUrl(project.repo) : project.links?.[0]?.url);
