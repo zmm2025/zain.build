@@ -1,4 +1,5 @@
 ---
+import Icon, { type IconName } from './Icon.astro';
 import type { Project } from '../data/projects';
 import { formatFullDate, formatUpdatedDate } from '../lib/date';
 import { getRepoStats } from '../lib/github';
@@ -10,9 +11,35 @@ interface Props {
 const { project } = Astro.props;
 const repoStats = project.repo ? await getRepoStats(project.repo) : null;
 
+const languageIcons: Record<string, IconName> = {
+	astro: 'astro',
+	gdscript: 'godot',
+	godot: 'godot',
+	java: 'java',
+	python: 'python',
+	typescript: 'typescript',
+};
+
+const languageLabels: Record<string, { value: string; label?: string }> = {
+	gdscript: { value: 'Godot', label: 'Engine' },
+};
+
+function iconForStat(label: string, value: string): IconName | undefined {
+	const key = label.toLowerCase();
+	if (key === 'language') return languageIcons[value.toLowerCase()] ?? 'code';
+	if (key === 'source') return 'lock';
+	if (key === 'status') return 'hammer';
+	if (key === 'updated') return 'clock';
+	if (key === 'commits') return 'commit';
+	return undefined;
+}
+
 interface StatItem {
 	label: string;
 	value: string;
+	icon?: IconName;
+	/** Spoken before `value` for screen readers when `value` isn't already self-describing. */
+	srPrefix?: string;
 	datetime?: string;
 	title?: string;
 }
@@ -22,33 +49,66 @@ const items: StatItem[] = repoStats
 			{
 				label: 'Updated',
 				value: formatUpdatedDate(repoStats.updated),
+				icon: 'clock',
+				srPrefix: 'Updated',
 				datetime: repoStats.updated,
-				title: formatFullDate(repoStats.updated),
+				title: `Updated ${formatFullDate(repoStats.updated)}`,
 			},
-			{ label: 'Commits', value: repoStats.commits.toLocaleString('en') },
-			...(repoStats.language ? [{ label: 'Language', value: repoStats.language }] : []),
+			{
+				label: 'Commits',
+				value: `${repoStats.commits.toLocaleString('en')} ${repoStats.commits === 1 ? 'commit' : 'commits'}`,
+				icon: 'commit',
+				title: `${repoStats.commits.toLocaleString('en')} ${repoStats.commits === 1 ? 'commit' : 'commits'}`,
+			},
+			...(repoStats.language
+				? (() => {
+						const mapped = languageLabels[repoStats.language.toLowerCase()];
+						const label = mapped?.label ?? 'Language';
+						const value = mapped?.value ?? repoStats.language;
+						return [
+							{
+								label,
+								value,
+								icon: iconForStat('Language', repoStats.language),
+								srPrefix: label,
+							},
+						];
+					})()
+				: []),
 		]
-	: (project.stats ?? []);
+	: (project.stats ?? []).map((stat) => ({
+			...stat,
+			icon: iconForStat(stat.label, stat.value),
+			srPrefix: stat.label,
+		}));
 ---
 
 {
 	items.length > 0 && (
-		<dl class="stats">
-			{items.map((item) => (
-				<div>
-					<dt>{item.label}</dt>
-					<dd>
+		<ul class="stats">
+			{items.map((item) => {
+				const tooltip = item.title ?? `${item.label}: ${item.value}`;
+				return (
+					<li title={tooltip}>
+						{item.icon ? (
+							<>
+								<Icon name={item.icon} />
+								{item.srPrefix && <span class="sr-only">{item.srPrefix}: </span>}
+							</>
+						) : (
+							<span class="label">{item.label}: </span>
+						)}
 						{item.datetime ? (
-							<time datetime={item.datetime} title={item.title} data-relative-time>
+							<time datetime={item.datetime} data-relative-time>
 								{item.value}
 							</time>
 						) : (
 							item.value
 						)}
-					</dd>
-				</div>
-			))}
-		</dl>
+					</li>
+				);
+			})}
+		</ul>
 	)
 }
 
@@ -66,19 +126,37 @@ const items: StatItem[] = repoStats
 	.stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 2rem;
+		gap: 0.5rem 1.5rem;
 		margin: 0;
 		font-size: 0.875rem;
+		font-weight: 600;
 		line-height: 1.3;
+		font-variant-numeric: tabular-nums;
 	}
 
-	dt {
+	li {
+		display: inline-flex;
+		gap: 0.42em;
+		align-items: center;
+	}
+
+	li :global(.icon) {
+		width: 1.08em;
+		height: 1.08em;
 		opacity: 0.85;
 	}
 
-	dd {
-		margin: 0;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
+	.label {
+		font-weight: 400;
+		opacity: 0.85;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 </style>
