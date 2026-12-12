@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import type { IconName } from '../components/Icon.astro';
+import driftline from '../assets/projects/driftline.webp';
+import driftlineVideo from '../assets/projects/driftline.mp4';
 import pollkadot from '../assets/projects/pollkadot.webp';
 import pollkadotVideo from '../assets/projects/pollkadot.mp4';
 import createDisplayWorks from '../assets/projects/create-display-works.webp';
@@ -59,6 +61,28 @@ export interface Project {
 
 export const projects: Project[] = [
 	{
+		slug: 'driftline',
+		name: 'Driftline',
+		description:
+			'A first-person game where you swing through rings and surf across an endless world to an original breakbeat soundtrack.',
+		site: {
+			url: 'https://driftline.zain.build',
+			host: 'driftline.zain.build',
+			label: 'Play game',
+			icon: 'play',
+		},
+		stats: [
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'Live' },
+			{ label: 'Language', value: 'TypeScript' },
+		],
+		priority: 1,
+		image: driftline,
+		video: driftlineVideo,
+		alt: 'A colorful dragon flies above a green valley dotted with golden rings and waterfalls.',
+		hue: 185,
+	},
+	{
 		slug: 'acmc-studios-website',
 		name: 'ACMC Studios Website',
 		description:
@@ -68,7 +92,7 @@ export const projects: Project[] = [
 			{ label: 'Status', value: 'In development' },
 			{ label: 'Language', value: 'Astro' },
 		],
-		priority: 1,
+		priority: 2,
 		image: acmcStudiosWebsite,
 		alt: 'A storefront homepage with a carousel of product collections, led by Ryobi battery holders, above a row of featured items.',
 		hue: 115,
@@ -78,7 +102,7 @@ export const projects: Project[] = [
 		name: 'Create: Display Works',
 		description: 'A Minecraft mod that adds new display hardware to Create factories.',
 		repo: 'zmm2025/Create-Display-Works',
-		priority: 1,
+		priority: 2,
 		image: createDisplayWorks,
 		alt: 'A wall-sized flip-dot display in Minecraft showing a gear logo, driven by a cogwheel.',
 		hue: 90,
@@ -93,7 +117,7 @@ export const projects: Project[] = [
 			{ label: 'Status', value: 'In development' },
 			{ label: 'Language', value: 'TypeScript' },
 		],
-		priority: 1,
+		priority: 2,
 		image: fixMyWishlist,
 		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
 		hue: 205,
@@ -110,7 +134,7 @@ export const projects: Project[] = [
 			icon: 'globe',
 		},
 		repo: 'zmm2025/pocketdex',
-		priority: 2,
+		priority: 3,
 		image: pocketdex,
 		video: pocketdexVideo,
 		alt: 'A grid of Pokémon TCG Pocket cards, each badged with the number of copies owned.',
@@ -128,7 +152,7 @@ export const projects: Project[] = [
 			icon: 'map',
 		},
 		repo: 'zmm2025/Pollkadot',
-		priority: 2,
+		priority: 3,
 		image: pollkadot,
 		video: pollkadotVideo,
 		alt: 'A map of the 2024 US presidential election drawn as circles, one per county, scaled by population and colored by vote share.',
@@ -146,7 +170,7 @@ export const projects: Project[] = [
 			icon: 'map',
 		},
 		repo: 'zmm2025/nested-political-map',
-		priority: 3,
+		priority: 4,
 		image: nestedPoliticalMap,
 		video: nestedPoliticalMapVideo,
 		alt: 'A map of the United States where each state is filled with a patchwork of similar shades.',
@@ -171,7 +195,7 @@ export const projects: Project[] = [
 				icon: 'ggj',
 			},
 		],
-		priority: 4,
+		priority: 5,
 		image: fishOutOfWater,
 		video: fishOutOfWaterVideo,
 		alt: 'A small red pixel-art fish swimming above a sandy seafloor lined with plants and coral.',
