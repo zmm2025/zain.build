@@ -1,6 +1,6 @@
 ---
 import Icon, { type IconName } from './Icon.astro';
-import { repoUrl, type Project } from '../data/projects';
+import { projectLinkAttrs, repoUrl, type Project } from '../data/projects';
 
 interface Props {
 	project: Project;
@@ -53,9 +53,7 @@ const secondaryLinks: LinkAction[] = [
 			{primary && (
 				<a
 					class="btn primary"
-					href={primary.href}
-					target="_blank"
-					rel="noopener noreferrer"
+					{...projectLinkAttrs(primary.href)}
 					title={primary.title}
 				>
 					<span class="content">

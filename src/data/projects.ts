@@ -206,7 +206,7 @@ export const projects: Project[] = [
 		description:
 			'A small pixel-art game prototype made with Drason and Max for Global Game Jam 2026.',
 		site: {
-			url: 'https://ggj2026.zain.build',
+			url: 'https://ggj2026.zain.build/fish-out-of-water.html',
 			host: 'ggj2026.zain.build',
 			label: 'Play game',
 			icon: 'play',
@@ -231,6 +231,14 @@ export const repoUrl = (repo: string) => `https://github.com/${repo}`;
 
 /** Where a project's picture links to: its live site, if it has one (never the GitHub repo). */
 export const primaryUrl = (project: Project) => project.site?.url;
+
+// Let our projects attribute visits to the portfolio without sharing the page path or query.
+export const projectLinkAttrs = (href: string) => ({
+	href,
+	target: '_blank',
+	rel: 'noopener',
+	referrerpolicy: new URL(href).hostname.endsWith('.zain.build') ? 'strict-origin' : 'no-referrer',
+} as const);
 
 /** Short host/destination text shown on the screenshot hover badge. */
 export const primaryHost = (project: Project) => project.site?.host;
