@@ -62,6 +62,9 @@ const picture = new URL('/favicon.png', Astro.site);
 	</head>
 	<body>
 		<slot />
+		{import.meta.env.PROD && (
+			<script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6d82b416d1ed46fa88b52676945a3f48"}'></script>
+		)}
 	</body>
 </html>
 
