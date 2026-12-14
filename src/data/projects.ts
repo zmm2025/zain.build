@@ -12,6 +12,8 @@ import nestedPoliticalMapVideo from '../assets/projects/nested-political-map.mp4
 import fishOutOfWater from '../assets/projects/fish-out-of-water.webp';
 import fishOutOfWaterVideo from '../assets/projects/fish-out-of-water.mp4';
 import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
+import funkyTown from '../assets/projects/funky-town.webp';
+import funkyTownVideo from '../assets/projects/funky-town.mp4';
 import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
 
 export interface ProjectStat {
@@ -96,6 +98,28 @@ export const projects: Project[] = [
 		image: acmcStudiosWebsite,
 		alt: 'A storefront homepage with a carousel of product collections, led by Ryobi battery holders, above a row of featured items.',
 		hue: 115,
+	},
+	{
+		slug: 'funky-town',
+		name: 'Funky Town',
+		description:
+			'Seven free radio stations that compose original music in your browser, from jazz funk to phonk.',
+		site: {
+			url: 'https://funky.zain.build/',
+			host: 'funky.zain.build',
+			label: 'Listen now',
+			icon: 'play',
+		},
+		stats: [
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'Live' },
+			{ label: 'Language', value: 'TypeScript' },
+		],
+		priority: 2,
+		image: funkyTown,
+		video: funkyTownVideo,
+		alt: 'Funky Town playing Liquid Vision on the Phonk station beside a record sleeve with a cat driving a red car.',
+		hue: 45,
 	},
 	{
 		slug: 'create-display-works',
