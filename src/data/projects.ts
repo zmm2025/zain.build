@@ -66,7 +66,7 @@ export const projects: Project[] = [
 		slug: 'driftline',
 		name: 'Driftline',
 		description:
-			'A first-person game where you swing through rings and surf across an endless world to an original breakbeat soundtrack.',
+			'Swing through rings, skim lakes, and ride dragons across 13 regions. Each region has its own score that builds as you gain speed.',
 		site: {
 			url: 'https://driftline.zain.build',
 			host: 'driftline.zain.build',
@@ -81,7 +81,7 @@ export const projects: Project[] = [
 		priority: 1,
 		image: driftline,
 		video: driftlineVideo,
-		alt: 'A colorful dragon flies above a green valley dotted with golden rings and waterfalls.',
+		alt: 'A turquoise dragon flies among golden rings above a green valley, with a ringed planet on the horizon.',
 		hue: 185,
 	},
 	{
