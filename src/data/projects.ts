@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import type { IconName } from '../components/Icon.astro';
+import worldCoaster from '../assets/projects/world-coaster.webp';
+import worldCoasterVideo from '../assets/projects/world-coaster.mp4';
 import driftline from '../assets/projects/driftline.webp';
 import driftlineVideo from '../assets/projects/driftline.mp4';
 import pollkadot from '../assets/projects/pollkadot.webp';
@@ -62,6 +64,28 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+	{
+		slug: 'world-coaster',
+		name: 'World Coaster',
+		description:
+			'Ride a roller coaster across all seven continents. Look around in 360° or jump to any of 100 stops, from the Eiffel Tower to the depths of the Pacific.',
+		site: {
+			url: 'https://coaster.zain.build',
+			host: 'coaster.zain.build',
+			label: 'Take a ride',
+			icon: 'play',
+		},
+		stats: [
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'Live' },
+			{ label: 'Language', value: 'TypeScript' },
+		],
+		priority: 1,
+		image: worldCoaster,
+		video: worldCoasterVideo,
+		alt: 'Red roller coaster rails climb above Paris beside the Eiffel Tower.',
+		hue: 15,
+	},
 	{
 		slug: 'driftline',
 		name: 'Driftline',
