@@ -59,6 +59,7 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 				const Shot = url ? 'a' : 'div';
 				return (
 					<article class="patch project" style={`--h:${project.hue}; --span:${span}`}>
+						<div class="shot-wrap">
 						<Shot
 							class="shot"
 							data-has-video={project.video ? '' : undefined}
@@ -90,6 +91,19 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 								</span>
 							)}
 						</Shot>
+						{project.video && (
+							<button
+								type="button"
+								class="shot-play"
+								aria-pressed="false"
+								aria-label={`Play a preview of ${project.name}`}
+								hidden
+							>
+								<Icon name="play" />
+								<Icon name="pause" />
+							</button>
+						)}
+						</div>
 						<div class="label">
 							<h2>{project.name}</h2>
 							<p>{project.description}</p>
@@ -120,40 +134,181 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		}
 	});
 
+	// A project's clip plays in one of three ways. With a pointer that hovers, it plays under the
+	// pointer. On a touch screen, the clip nearest the middle of the screen plays. When the visitor
+	// asked for less motion, or for less data on a touch screen, a button on the picture plays it.
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const noHover = window.matchMedia('(hover: none)');
+	const savesData = () =>
+		(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+	const previewMode = (): 'hover' | 'view' | 'button' => {
+		if (reducedMotion.matches || (noHover.matches && savesData())) return 'button';
+		return noHover.matches ? 'view' : 'hover';
+	};
+
+	interface Clip {
+		shot: HTMLElement;
+		video: HTMLVideoElement;
+		button: HTMLButtonElement | null;
+		wanted: boolean;
+	}
+	const clips: Clip[] = [];
+
+	const stopClip = (clip: Clip) => {
+		clip.wanted = false;
+		delete clip.video.dataset.playing;
+		clip.video.pause();
+		clip.button?.setAttribute('aria-pressed', 'false');
+	};
+
+	// Only one clip plays at a time.
+	const startClip = (clip: Clip) => {
+		for (const other of clips) if (other !== clip && other.wanted) stopClip(other);
+		if (clip.wanted) return;
+		clip.wanted = true;
+		clip.button?.setAttribute('aria-pressed', 'true');
+		const { video } = clip;
+		if (!video.src && video.dataset.src) video.src = video.dataset.src;
+		if (video.readyState >= 2) video.dataset.playing = '';
+		video.play().catch(() => {});
+	};
 
 	for (const shot of document.querySelectorAll<HTMLElement>('.shot[data-has-video]')) {
 		const video = shot.querySelector<HTMLVideoElement>('video.shot-video');
 		if (!video) continue;
+		const button = shot.parentElement!.querySelector<HTMLButtonElement>('.shot-play');
+		const clip: Clip = { shot, video, button, wanted: false };
+		clips.push(clip);
 
-		const stop = () => {
-			delete video.dataset.playing;
-			video.pause();
-		};
-
+		// The picture stays until the clip really runs, so a slow download never shows a blank.
 		video.addEventListener('playing', () => {
-			if (shot.matches(':hover')) video.dataset.playing = '';
+			if (clip.wanted) video.dataset.playing = '';
 		});
 
 		video.addEventListener('error', () => {
 			// Fall back cleanly to the static image zoom if a clip fails to load.
 			delete shot.dataset.hasVideo;
-			stop();
+			stopClip(clip);
+			if (button) button.hidden = true;
+			clips.splice(clips.indexOf(clip), 1);
 		});
 
 		shot.addEventListener('pointerenter', (event) => {
-			if (event.pointerType === 'touch' || reducedMotion.matches) return;
-			if (!video.src && video.dataset.src) {
-				video.src = video.dataset.src;
-			}
-			if (video.readyState >= 2) {
-				video.dataset.playing = '';
-			}
-			video.play().catch(() => {});
+			if (event.pointerType !== 'touch' && previewMode() === 'hover') startClip(clip);
+		});
+		shot.addEventListener('pointerleave', () => {
+			if (previewMode() === 'hover') stopClip(clip);
 		});
 
-		shot.addEventListener('pointerleave', stop);
+		button?.addEventListener('click', () => (clip.wanted ? stopClip(clip) : startClip(clip)));
 	}
+
+	// How much of a picture has to be on screen before its clip may play by itself.
+	const IN_VIEW = 0.75;
+	const checkView = () => {
+		const mode = previewMode();
+		if (document.hidden) {
+			clips.forEach(stopClip);
+		} else if (mode === 'view') {
+			const middle = window.innerHeight / 2;
+			let nearest: Clip | null = null;
+			let distance = Infinity;
+			for (const clip of clips) {
+				const box = clip.shot.getBoundingClientRect();
+				const showing = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+				const away = Math.abs(box.top + box.height / 2 - middle);
+				if (showing >= box.height * IN_VIEW && away < distance) {
+					nearest = clip;
+					distance = away;
+				}
+			}
+			if (nearest) startClip(nearest);
+			else clips.forEach(stopClip);
+		} else if (mode === 'button') {
+			// A clip started by its button stops once its picture has left the screen.
+			for (const clip of clips) {
+				const box = clip.shot.getBoundingClientRect();
+				if (clip.wanted && (box.bottom <= 0 || box.top >= window.innerHeight)) stopClip(clip);
+			}
+		}
+	};
+	let viewCheck = 0;
+	const queueViewCheck = () => {
+		if (previewMode() === 'hover' && !document.hidden) return;
+		cancelAnimationFrame(viewCheck);
+		viewCheck = requestAnimationFrame(checkView);
+	};
+	const applyPreviewMode = () => {
+		const mode = previewMode();
+		clips.forEach(stopClip);
+		for (const clip of clips) if (clip.button) clip.button.hidden = mode !== 'button';
+		queueViewCheck();
+	};
+	window.addEventListener('scroll', queueViewCheck, { passive: true });
+	window.addEventListener('resize', queueViewCheck);
+	document.addEventListener('visibilitychange', () => {
+		if (document.hidden) clips.forEach(stopClip);
+		else queueViewCheck();
+	});
+	reducedMotion.addEventListener('change', applyPreviewMode);
+	noHover.addEventListener('change', applyPreviewMode);
+	applyPreviewMode();
+
+	// A pillow squashes while it is pressed. A mouse presses it at once. A finger presses it only once
+	// it is clear that the touch is a tap and not the start of a scroll: after a short still moment,
+	// or when it lifts without having moved. A touch that turns into a scroll never presses.
+	const HOLD_MS = 120;
+	const TAP_SHOW_MS = 160;
+	const SLOP_PX = 10;
+	let press: { pillow: HTMLElement; id: number; x: number; y: number; timer: number } | null = null;
+
+	const endPress = (tapped = false) => {
+		if (!press) return;
+		const { pillow, timer } = press;
+		press = null;
+		window.clearTimeout(timer);
+		if (tapped && !pillow.classList.contains('pressed')) {
+			// A quick tap lifted before the pillow went down: show the whole press now.
+			pillow.classList.add('pressed');
+			window.setTimeout(() => pillow.classList.remove('pressed'), TAP_SHOW_MS);
+		} else {
+			pillow.classList.remove('pressed');
+		}
+	};
+
+	document.addEventListener('pointerdown', (event) => {
+		endPress();
+		const target = event.target as Element;
+		const pillow = target.closest<HTMLElement>('.project');
+		if (!pillow || target.closest('.btn, .shot-play') || !event.isPrimary || event.button !== 0) return;
+		const touch = event.pointerType !== 'mouse';
+		press = {
+			pillow,
+			id: event.pointerId,
+			x: event.clientX,
+			y: event.clientY,
+			timer: touch ? window.setTimeout(() => pillow.classList.add('pressed'), HOLD_MS) : 0,
+		};
+		if (!touch) pillow.classList.add('pressed');
+	});
+
+	document.addEventListener(
+		'pointermove',
+		(event) => {
+			if (!press || event.pointerId !== press.id || event.pointerType === 'mouse') return;
+			if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > SLOP_PX) endPress();
+		},
+		{ passive: true },
+	);
+
+	document.addEventListener('pointerup', (event) => {
+		if (press && event.pointerId === press.id) endPress(event.pointerType !== 'mouse');
+	});
+	// The browser cancels the pointer when it takes the touch over for a scroll, or when a drag starts.
+	document.addEventListener('pointercancel', () => endPress());
+	document.addEventListener('dragstart', () => endPress());
+	window.addEventListener('scroll', () => endPress(), { passive: true });
+	window.addEventListener('blur', () => endPress());
 
 	// Pillows rise into place the first time they scroll into view. Those that arrive together go
 	// one after the other, top row first and left before right.
@@ -422,7 +577,9 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 			}
 		}
 
-		.project:active:not(:has(:global(.btn:active))) {
+		/* Without the script, the browser's own pressed state does the job. */
+		:global(html:not(.js)) .project:active:not(:has(:global(.btn:active))),
+		.project.pressed {
 			transform: translateY(0.0625rem) scale(0.978);
 			box-shadow:
 				inset 0 0.125rem 0 rgb(255 255 255 / 0.12),
@@ -457,9 +614,61 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		}
 
 		/* While pressed, the squash is quick. The entrance keeps its own pace. */
-		:global(html.js) .project.risen:active:not(:has(:global(.btn:active))) {
+		:global(html.js) .project.risen.pressed {
 			transition-duration: 600ms, 750ms, 750ms, 110ms, 110ms;
 		}
+	}
+
+	.shot-wrap {
+		position: relative;
+	}
+
+	/* Plays the clip where it does not play by itself. The script shows it only then. */
+	.shot-play {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.5rem;
+		z-index: 3;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--shot-badge-bg) 86%, transparent);
+		color: var(--shot-badge-text);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+		transition: scale 150ms ease;
+	}
+
+	.shot-play[hidden] {
+		display: none;
+	}
+
+	.shot-play:active {
+		scale: 0.92;
+	}
+
+	.shot-play:focus-visible {
+		outline: 0.1875rem solid var(--patch-text);
+		outline-offset: 0.125rem;
+	}
+
+	.shot-play :global(.icon) {
+		width: 1.1rem;
+		height: 1.1rem;
+	}
+
+	.shot-play :global(.icon-pause),
+	.shot-play[aria-pressed='true'] :global(.icon-play) {
+		display: none;
+	}
+
+	.shot-play[aria-pressed='true'] :global(.icon-pause) {
+		display: block;
 	}
 
 	/* A picture is sunk into its pillow: shaded under the top rim, with a lit lip along the bottom. */
@@ -569,6 +778,7 @@ const patches = rest.flatMap(({ project, span }) => (project ? [{ project, span 
 		.shot img,
 		.shot-video,
 		.shot-badge,
+		.shot-play,
 		#analytics {
 			transition: none;
 		}

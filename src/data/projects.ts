@@ -56,7 +56,7 @@ export interface Project {
 	 */
 	priority: number;
 	image: ImageMetadata;
-	/** Optional silent MP4 hover preview URL (e.g. an imported `.mp4` asset). Falls back to zoom when omitted. */
+	/** Optional silent MP4 preview URL (e.g. an imported `.mp4` asset): plays on hover, or in view on touch screens. Falls back to zoom when omitted. */
 	video?: string;
 	alt: string;
 	/** OKLCH hue for designs that give each project its own color. */
