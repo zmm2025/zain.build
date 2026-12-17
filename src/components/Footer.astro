@@ -28,8 +28,17 @@ const host = Astro.site?.host ?? 'zain.build';
 		gap: 0.75rem 1.75rem;
 		align-items: center;
 		justify-content: space-between;
-		padding: clamp(1rem, 1.8vw, 1.5rem) clamp(1.25rem, 2.6vw, 2.5rem);
-		background: var(--ink);
+		/* The footer has no surface of its own. The quilt ends with a seam of ground under its last row. */
+		--seam: clamp(0.5rem, 1.1vw, 1rem);
+		--pad-block: clamp(1rem, 1.8vw, 1.5rem);
+
+		/*
+		 * The top padding gives up the seam's height, so the space above the text (seam included) equals
+		 * the space below it. The sides add the seam to a patch's padding, so the footer lines up with
+		 * the text inside the patches.
+		 */
+		padding: calc(var(--pad-block) - var(--seam)) calc(clamp(1.25rem, 2.6vw, 2.5rem) + var(--seam))
+			var(--pad-block);
 		color: var(--light);
 		font-family: 'Rethink Sans', system-ui, sans-serif;
 		font-size: 0.9375rem;
