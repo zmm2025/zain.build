@@ -29,29 +29,50 @@ import { profile } from '../data/profile';
 	.socials {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-left: -0.6rem;
+		gap: 0.6rem;
 	}
 
+	/* Small keycaps, like the buttons on the pillows: a face that stands on a darker side. */
 	a {
 		display: grid;
 		place-items: center;
 		width: 2.75rem;
 		height: 2.75rem;
+		border-radius: 0.65rem;
+		background: var(--key-face, #35323e);
+		box-shadow:
+			inset 0 0.07rem 0 rgb(255 255 255 / 0.18),
+			0 0.24rem 0 var(--key-side, #08070b);
 		color: inherit;
 		font-size: 1.3rem;
+		translate: 0 -0.12rem;
 		transition:
 			background-color 120ms,
-			color 120ms;
+			translate 150ms ease,
+			box-shadow 150ms ease;
 	}
 
 	a:hover {
-		background: var(--light, #f7f5f0);
-		color: var(--ink, #17151c);
+		background: var(--key-face-hover, #443f50);
+	}
+
+	/* Down much faster than back up, so that even a quick click shows the whole press. */
+	a:active {
+		box-shadow:
+			inset 0 0.07rem 0 rgb(255 255 255 / 0.18),
+			0 0.04rem 0 var(--key-side, #08070b);
+		translate: 0 0.08rem;
+		transition-duration: 120ms, 30ms, 30ms;
 	}
 
 	a:focus-visible {
 		outline: 0.1875rem solid currentColor;
 		outline-offset: 0.125rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		a {
+			transition: none;
+		}
 	}
 </style>

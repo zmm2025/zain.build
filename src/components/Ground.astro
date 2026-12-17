@@ -1,0 +1,252 @@
+---
+/**
+ * The ground under the quilt. It starts as plain ink, and each pillow that rises lays a soft patch
+ * of its own color on it. Neighboring patches run into each other, so every seam blends the two
+ * pillows beside it, and the color washes a little way into the intro and under the footer.
+ *
+ * The picture is computed here instead of with blurred boxes, because a soft dark gradient drawn by
+ * the browser shows stripes. Each pixel is worked out exactly and rounded with a little noise, which
+ * hides the steps between one shade and the next.
+ *
+ * Needs `position: relative` on the body and nothing opaque between the body and the pillows.
+ */
+---
+
+<canvas class="ground" aria-hidden="true"></canvas>
+
+<script>
+	const INK = [23, 21, 28]; // #17151c, the page background
+	// The color under a pillow, in OKLCH with the pillow's own hue.
+	const LIGHTNESS = 0.31;
+	const CHROMA = 0.1;
+	// How far a patch spreads past its pillow: the same softness as a blur of this many rem.
+	const SPREAD_REM = 6;
+	const FADE_MS = 1400;
+	// The picture is this many pixels at most and stretched over the page. It is all soft gradients.
+	const MAX_PIXELS = 1_000_000;
+	// Below this share a patch counts as absent.
+	const FAINT = 0.004;
+
+	interface Patch {
+		pillow: HTMLElement;
+		/** The patch color as an offset from ink, per channel. */
+		tint: number[];
+		/** How much of the patch reaches each column and each row, 0 to 1. */
+		across: Float32Array;
+		down: Float32Array;
+		/** The part of the picture the patch reaches. */
+		x0: number;
+		x1: number;
+		y0: number;
+		y1: number;
+		/** 0 while the pillow is hidden, 1 once its color has faded in. */
+		shown: number;
+		since: number | null;
+	}
+
+	function oklchToRgb(l: number, c: number, hue: number): number[] {
+		const a = c * Math.cos((hue * Math.PI) / 180);
+		const b = c * Math.sin((hue * Math.PI) / 180);
+		const lc = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+		const mc = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+		const sc = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+		return [
+			4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc,
+			-1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc,
+			-0.0041960863 * lc - 0.7034186147 * mc + 1.707614701 * sc,
+		].map((linear) => {
+			const v = Math.min(1, Math.max(0, linear));
+			return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+		});
+	}
+
+	/** How much of a blurred edge has been crossed, `d` blur-widths past it: 0 well before, 1 well after. */
+	function edge(d: number): number {
+		const x = Math.abs(d) / Math.SQRT2;
+		const t = 1 / (1 + 0.3275911 * x);
+		const erf =
+			1 -
+			((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+				t *
+				Math.exp(-x * x);
+		return 0.5 * (1 + Math.sign(d) * erf);
+	}
+
+	const canvas = document.querySelector<HTMLCanvasElement>('canvas.ground');
+	const quilt = document.querySelector<HTMLElement>('.quilt');
+	const context = canvas?.getContext('2d');
+
+	if (canvas && quilt && context) {
+		const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const patches: Patch[] = [...quilt.querySelectorAll<HTMLElement>('.project')].map((pillow) => ({
+			pillow,
+			tint: oklchToRgb(LIGHTNESS, CHROMA, Number(pillow.style.getPropertyValue('--h'))).map(
+				(channel, i) => channel - INK[i],
+			),
+			across: new Float32Array(0),
+			down: new Float32Array(0),
+			x0: 0,
+			x1: 0,
+			y0: 0,
+			y1: 0,
+			shown: 0,
+			since: null,
+		}));
+
+		// A fixed sheet of noise, at most half a shade either way.
+		const NOISE = 128;
+		const noise = Float32Array.from({ length: NOISE * NOISE }, () => Math.random() - 0.5);
+
+		let width = 0;
+		let height = 0;
+		let laidOutFor = '';
+
+		/** Draws one rectangle of the picture from the patches as they stand. */
+		function paint(x0: number, y0: number, x1: number, y1: number) {
+			if (x1 <= x0 || y1 <= y0) return;
+			const image = context!.createImageData(x1 - x0, y1 - y0);
+			const data = image.data;
+			const reach: number[] = [];
+			const near: Patch[] = [];
+			let at = 0;
+			for (let y = y0; y < y1; y++) {
+				near.length = reach.length = 0;
+				for (const patch of patches) {
+					const share = patch.shown * patch.down[y];
+					if (share > FAINT) {
+						near.push(patch);
+						reach.push(share);
+					}
+				}
+				for (let x = x0; x < x1; x++) {
+					let r = INK[0];
+					let g = INK[1];
+					let b = INK[2];
+					for (let k = 0; k < near.length; k++) {
+						const share = reach[k] * near[k].across[x];
+						r += share * near[k].tint[0];
+						g += share * near[k].tint[1];
+						b += share * near[k].tint[2];
+					}
+					// The array rounds to whole shades. The noise decides which way, so steps never line up.
+					const n = ((y % NOISE) * NOISE + (x % NOISE)) | 0;
+					data[at] = r + noise[n];
+					data[at + 1] = g + noise[(n + 5003) % noise.length];
+					data[at + 2] = b + noise[(n + 9001) % noise.length];
+					data[at + 3] = 255;
+					at += 4;
+				}
+			}
+			context!.putImageData(image, x0, y0);
+		}
+
+		/** Sizes the picture to the page and works out where each patch falls. */
+		function layOut() {
+			const pageWidth = canvas!.offsetWidth;
+			const pageHeight = canvas!.offsetHeight;
+			if (!pageWidth || !pageHeight || laidOutFor === `${pageWidth} ${pageHeight}`) return;
+			laidOutFor = `${pageWidth} ${pageHeight}`;
+			const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (pageWidth * pageHeight)));
+			width = canvas!.width = Math.ceil(pageWidth * scale);
+			height = canvas!.height = Math.ceil(pageHeight * scale);
+
+			const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const spread = SPREAD_REM * rem * scale;
+			const seam = parseFloat(getComputedStyle(quilt!).paddingLeft);
+
+			for (const patch of patches) {
+				// Where the pillow rests, whatever it is doing right now (rising, lifted, pressed).
+				let left = 0;
+				let top = 0;
+				for (let el: HTMLElement | null = patch.pillow; el && el !== document.body; ) {
+					left += el.offsetLeft;
+					top += el.offsetTop;
+					el = el.offsetParent as HTMLElement | null;
+				}
+				const right = left + patch.pillow.offsetWidth;
+				const bottom = top + patch.pillow.offsetHeight;
+				// Patches meet in the middle of a seam. At the sides and top of the page they have no edge.
+				const from = left <= seam + 1 ? -Infinity : (left - seam / 2) * scale;
+				const to = right >= pageWidth - seam - 1 ? Infinity : (right + seam / 2) * scale;
+				const fromTop = top <= seam + 1 ? -Infinity : (top - seam / 2) * scale;
+				const toBottom = (bottom + seam / 2) * scale;
+
+				patch.across = Float32Array.from({ length: width }, (_, x) =>
+					Math.max(0, edge((x + 0.5 - from) / spread) - edge((x + 0.5 - to) / spread)),
+				);
+				patch.down = Float32Array.from({ length: height }, (_, y) =>
+					Math.max(0, edge((y + 0.5 - fromTop) / spread) - edge((y + 0.5 - toBottom) / spread)),
+				);
+				const first = (line: Float32Array) => Math.max(0, line.findIndex((share) => share > FAINT));
+				const last = (line: Float32Array) => line.findLastIndex((share) => share > FAINT) + 1;
+				patch.x0 = first(patch.across);
+				patch.x1 = last(patch.across);
+				patch.y0 = first(patch.down);
+				patch.y1 = last(patch.down);
+			}
+			paint(0, 0, width, height);
+		}
+
+		// A patch fades in when its pillow rises (see the page script).
+		let frame = 0;
+		function fade(now: number) {
+			frame = 0;
+			let busy = false;
+			for (const patch of patches) {
+				if (patch.since === null) continue;
+				const k = Math.min(1, (now - patch.since) / FADE_MS);
+				patch.shown = 1 - (1 - k) ** 3;
+				if (k === 1) patch.since = null;
+				else busy = true;
+				paint(patch.x0, patch.y0, patch.x1, patch.y1);
+			}
+			if (busy) frame = requestAnimationFrame(fade);
+		}
+
+		function lightUp() {
+			for (const patch of patches) {
+				if (patch.shown || patch.since !== null || !patch.pillow.classList.contains('risen')) continue;
+				if (calm.matches) {
+					patch.shown = 1;
+					paint(patch.x0, patch.y0, patch.x1, patch.y1);
+				} else {
+					patch.since = performance.now();
+					frame ||= requestAnimationFrame(fade);
+				}
+			}
+		}
+
+		new MutationObserver(lightUp).observe(quilt, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['class'],
+		});
+
+		// The page changes size when the window does and when the fonts arrive. Wait for it to settle.
+		let settle = 0;
+		new ResizeObserver(() => {
+			clearTimeout(settle);
+			settle = window.setTimeout(layOut, width ? 120 : 0);
+		}).observe(canvas);
+
+		layOut();
+		lightUp();
+	}
+</script>
+
+<style>
+	.ground {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	@media print {
+		.ground {
+			display: none;
+		}
+	}
+</style>

@@ -18,6 +18,7 @@ const languageIcons: Record<string, IconName> = {
 	gdscript: 'godot',
 	godot: 'godot',
 	java: 'java',
+	javascript: 'javascript',
 	python: 'python',
 	typescript: 'typescript',
 };
@@ -122,6 +123,20 @@ const items: StatItem[] = repoStats
 		const iso = el.getAttribute('datetime');
 		if (iso) el.textContent = formatUpdatedDate(iso, now);
 	}
+
+	// The icons move once each time the pointer comes onto their patch or the footer. They finish
+	// the motion even when the pointer has already left.
+	for (const stats of document.querySelectorAll<HTMLElement>('.stats')) {
+		const host = stats.closest<HTMLElement>('.project, .site-footer') ?? stats;
+		host.addEventListener('pointerenter', () => {
+			if (stats.classList.contains('play')) return;
+			stats.classList.add('play');
+			const moving = stats.getAnimations({ subtree: true });
+			Promise.allSettled(moving.map((animation) => animation.finished)).then(() =>
+				stats.classList.remove('play'),
+			);
+		});
+	}
 </script>
 
 <style>
@@ -145,7 +160,497 @@ const items: StatItem[] = repoStats
 	li :global(.icon) {
 		width: 1.08em;
 		height: 1.08em;
+		/* Pieces of a moving icon may leave its box. */
+		overflow: visible;
 		opacity: 0.85;
+	}
+
+	/*
+	 * Icon motion. The script adds `play` to the list, and each icon then moves once, in its own way.
+	 * Every icon takes exactly `--stat-time`, and they start one after the other. Lengths in pixels
+	 * are in the icon's own 24-unit box.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		.stats {
+			--stat-time: 900ms;
+		}
+
+		li:nth-child(2) {
+			--wait: 120ms;
+		}
+
+		li:nth-child(n + 3) {
+			--wait: 240ms;
+		}
+
+		/* Updated: the hands go once around the clock. */
+		.play :global(.icon-clock) {
+			animation: stat-spin var(--stat-time) cubic-bezier(0.5, 0, 0.2, 1) var(--wait, 0ms);
+		}
+
+		/* Status: the hammer taps twice. */
+		.play :global(.icon-hammer) {
+			transform-origin: 25% 80%;
+			animation: stat-tap calc(var(--stat-time) / 2) ease-in-out var(--wait, 0ms) 2;
+		}
+
+		/* Source: the lock rattles and stays shut. */
+		.play :global(.icon-lock) {
+			animation: stat-rattle var(--stat-time) ease-in-out var(--wait, 0ms);
+		}
+
+		/* Commits: a new commit lands. The node swells and pushes the line apart. */
+		.play :global(.icon-commit path) {
+			transform-box: fill-box;
+			transform-origin: center;
+			animation: var(--stat-time) cubic-bezier(0.3, 0, 0.2, 1) var(--wait, 0ms);
+		}
+
+		.play :global(.icon-commit .node) {
+			animation-name: stat-commit-node;
+		}
+
+		.play :global(.icon-commit .line-left) {
+			animation-name: stat-commit-left;
+		}
+
+		.play :global(.icon-commit .line-right) {
+			animation-name: stat-commit-right;
+		}
+
+		/* TypeScript: the square is a key, typed twice. */
+		.play :global(.icon-typescript) {
+			transform-origin: 50% 100%;
+			animation: stat-type var(--stat-time) ease-out var(--wait, 0ms);
+		}
+
+		/* JavaScript: the letters are taken off the square and typed back, J and then S. */
+		.play :global(.icon-javascript) {
+			transform-origin: 50% 100%;
+			animation: stat-script-press var(--stat-time) ease-out var(--wait, 0ms);
+		}
+
+		.play :global(.icon-javascript .cover-j) {
+			animation: stat-script-j var(--stat-time) linear var(--wait, 0ms);
+		}
+
+		.play :global(.icon-javascript .cover-s) {
+			animation: stat-script-s var(--stat-time) linear var(--wait, 0ms);
+		}
+
+		/* Astro: the rocket rumbles, lifts off, and comes back up from below. */
+		.play :global(.icon-astro) {
+			animation: stat-launch var(--stat-time) ease-in-out var(--wait, 0ms);
+		}
+
+		.play :global(.icon-astro .body) {
+			animation: stat-launch-fade var(--stat-time) linear var(--wait, 0ms);
+		}
+
+		.play :global(.icon-astro .flame) {
+			transform-box: fill-box;
+			transform-origin: 50% 0;
+			animation: stat-launch-flame var(--stat-time) linear var(--wait, 0ms);
+		}
+
+		/* Python: the two snakes wind back, then chase each other once around. */
+		.play :global(.icon-python) {
+			animation: stat-chase var(--stat-time) cubic-bezier(0.5, 0, 0.25, 1) var(--wait, 0ms);
+		}
+
+		/* Godot: the robot looks left, then right. */
+		.play :global(.icon-godot) {
+			animation: stat-look var(--stat-time) cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait, 0ms);
+		}
+
+		/* Java: steam rises from the cup, one wisp just after the other. Together they take the full time. */
+		.play :global(.icon-java .steam) {
+			animation: stat-steam calc(var(--stat-time) * 0.8) ease-in var(--wait, 0ms);
+		}
+
+		.play :global(.icon-java .steam + .steam) {
+			animation-delay: calc(var(--wait, 0ms) + var(--stat-time) * 0.2);
+		}
+
+		/* Any other language: both brackets vanish, then each is typed in. */
+		.play :global(.icon-code path) {
+			transform-box: fill-box;
+			transform-origin: center;
+			animation: var(--stat-time) ease-out var(--wait, 0ms);
+		}
+
+		.play :global(.icon-code .chevron-left) {
+			animation-name: stat-bracket-left;
+		}
+
+		.play :global(.icon-code .chevron-right) {
+			animation-name: stat-bracket-right;
+		}
+	}
+
+	@keyframes stat-spin {
+		to {
+			rotate: 360deg;
+		}
+	}
+
+	@keyframes stat-tap {
+		40% {
+			rotate: -40deg;
+		}
+
+		68% {
+			rotate: 14deg;
+		}
+	}
+
+	@keyframes stat-rattle {
+		12% {
+			rotate: -17deg;
+		}
+
+		28% {
+			rotate: 14deg;
+		}
+
+		44% {
+			rotate: -11deg;
+		}
+
+		60% {
+			rotate: 8deg;
+		}
+
+		76% {
+			rotate: -5deg;
+		}
+
+		90% {
+			rotate: 2deg;
+		}
+	}
+
+	@keyframes stat-commit-node {
+		24% {
+			scale: 1.42;
+		}
+
+		48% {
+			scale: 0.9;
+		}
+
+		68% {
+			scale: 1.07;
+		}
+
+		86% {
+			scale: 0.98;
+		}
+	}
+
+	@keyframes stat-commit-left {
+		24% {
+			translate: -2px 0;
+		}
+
+		48% {
+			translate: 0.5px 0;
+		}
+
+		68% {
+			translate: -0.3px 0;
+		}
+	}
+
+	@keyframes stat-commit-right {
+		24% {
+			translate: 2px 0;
+		}
+
+		48% {
+			translate: -0.5px 0;
+		}
+
+		68% {
+			translate: 0.3px 0;
+		}
+	}
+
+	@keyframes stat-type {
+		14% {
+			scale: 1.08 0.78;
+		}
+
+		30%,
+		46% {
+			scale: 1;
+		}
+
+		60% {
+			scale: 1.08 0.78;
+		}
+
+		78% {
+			scale: 0.98 1.05;
+		}
+	}
+
+	@keyframes stat-script-press {
+		0%,
+		30% {
+			scale: 1;
+		}
+
+		37% {
+			scale: 1.05 0.9;
+		}
+
+		50%,
+		60% {
+			scale: 1;
+		}
+
+		67% {
+			scale: 1.05 0.9;
+		}
+
+		82% {
+			scale: 0.99 1.02;
+		}
+
+		100% {
+			scale: 1;
+		}
+	}
+
+	@keyframes stat-script-j {
+		0% {
+			opacity: 0;
+		}
+
+		9%,
+		36% {
+			opacity: 1;
+		}
+
+		37%,
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes stat-script-s {
+		0% {
+			opacity: 0;
+		}
+
+		9%,
+		66% {
+			opacity: 1;
+		}
+
+		67%,
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes stat-launch {
+		5% {
+			translate: -0.05em 0;
+		}
+
+		10% {
+			translate: 0.05em 0;
+		}
+
+		15% {
+			translate: -0.05em 0;
+		}
+
+		20% {
+			translate: 0.05em 0;
+		}
+
+		25% {
+			translate: -0.04em 0;
+		}
+
+		30% {
+			translate: 0 0.06em;
+			animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+		}
+
+		55% {
+			translate: 0 -1.4em;
+			animation-timing-function: step-end;
+		}
+
+		56% {
+			translate: 0 1em;
+			animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+		}
+
+		100% {
+			translate: 0 0;
+		}
+	}
+
+	@keyframes stat-launch-fade {
+		0%,
+		38%,
+		82%,
+		100% {
+			opacity: 1;
+		}
+
+		55%,
+		56% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes stat-launch-flame {
+		0%,
+		100% {
+			scale: 1;
+			opacity: 1;
+		}
+
+		5% {
+			scale: 1 1.5;
+		}
+
+		10% {
+			scale: 1 1.1;
+		}
+
+		15% {
+			scale: 1 1.7;
+		}
+
+		20% {
+			scale: 1 1.2;
+		}
+
+		25% {
+			scale: 1 1.8;
+		}
+
+		30% {
+			scale: 1.1 2.2;
+		}
+
+		38% {
+			opacity: 1;
+		}
+
+		55% {
+			scale: 1.1 2.6;
+			opacity: 0;
+		}
+
+		56% {
+			scale: 1 0.6;
+			opacity: 0;
+		}
+
+		82% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes stat-chase {
+		16% {
+			rotate: -24deg;
+		}
+
+		100% {
+			rotate: 360deg;
+		}
+	}
+
+	@keyframes stat-look {
+		14%,
+		36% {
+			rotate: -16deg;
+		}
+
+		52%,
+		76% {
+			rotate: 16deg;
+		}
+
+		92%,
+		100% {
+			rotate: 0deg;
+		}
+	}
+
+	@keyframes stat-steam {
+		0%,
+		100% {
+			translate: 0 0;
+			opacity: 1;
+		}
+
+		55% {
+			translate: 0 -3.5px;
+			opacity: 0;
+		}
+
+		56% {
+			translate: 0 2px;
+			opacity: 0;
+		}
+	}
+
+	@keyframes stat-bracket-left {
+		0% {
+			opacity: 1;
+			scale: 1;
+		}
+
+		8%,
+		24% {
+			opacity: 0;
+			scale: 0.6;
+		}
+
+		36% {
+			opacity: 1;
+			scale: 1.12;
+		}
+
+		48%,
+		100% {
+			opacity: 1;
+			scale: 1;
+		}
+	}
+
+	@keyframes stat-bracket-right {
+		0% {
+			opacity: 1;
+			scale: 1;
+		}
+
+		8%,
+		52% {
+			opacity: 0;
+			scale: 0.6;
+		}
+
+		64% {
+			opacity: 1;
+			scale: 1.12;
+		}
+
+		76%,
+		100% {
+			opacity: 1;
+			scale: 1;
+		}
 	}
 
 	.label {
