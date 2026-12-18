@@ -91,9 +91,14 @@ export const projects: Project[] = [
 		name: 'Fix My Wishlist',
 		description:
 			'An online tool that helps you re-rank and reorder your Steam wishlist through quick head-to-head picks.',
+		site: {
+			url: 'https://fixmywishlist.zain.build',
+			host: 'fixmywishlist.zain.build',
+			label: 'Fix your wishlist',
+		},
 		stats: [
 			{ label: 'Source', value: 'Private' },
-			{ label: 'Status', value: 'In development' },
+			{ label: 'Status', value: 'Live' },
 			{ label: 'Language', value: 'TypeScript' },
 		],
 		priority: 1,
