@@ -87,6 +87,21 @@ export const projects: Project[] = [
 		hue: 15,
 	},
 	{
+		slug: 'fix-my-wishlist',
+		name: 'Fix My Wishlist',
+		description:
+			'An online tool that helps you re-rank and reorder your Steam wishlist through quick head-to-head picks.',
+		stats: [
+			{ label: 'Source', value: 'Private' },
+			{ label: 'Status', value: 'In development' },
+			{ label: 'Language', value: 'TypeScript' },
+		],
+		priority: 1,
+		image: fixMyWishlist,
+		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
+		hue: 205,
+	},
+	{
 		slug: 'driftline',
 		name: 'Driftline',
 		description:
@@ -154,21 +169,6 @@ export const projects: Project[] = [
 		image: createDisplayWorks,
 		alt: 'A wall-sized flip-dot display in Minecraft showing a gear logo, driven by a cogwheel.',
 		hue: 90,
-	},
-	{
-		slug: 'fix-my-wishlist',
-		name: 'Fix My Wishlist',
-		description:
-			'An online tool that helps you re-rank and reorder your Steam wishlist through quick head-to-head picks.',
-		stats: [
-			{ label: 'Source', value: 'Private' },
-			{ label: 'Status', value: 'In development' },
-			{ label: 'Language', value: 'TypeScript' },
-		],
-		priority: 2,
-		image: fixMyWishlist,
-		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
-		hue: 205,
 	},
 	{
 		slug: 'pocketdex',
