@@ -17,6 +17,7 @@ import acmcStudiosWebsite from '../assets/projects/acmc-studios-website.webp';
 import funkyTown from '../assets/projects/funky-town.webp';
 import funkyTownVideo from '../assets/projects/funky-town.mp4';
 import fixMyWishlist from '../assets/projects/fix-my-wishlist.webp';
+import fixMyWishlistVideo from '../assets/projects/fix-my-wishlist.mp4';
 
 export interface ProjectStat {
 	label: string;
@@ -104,7 +105,8 @@ export const projects: Project[] = [
 		],
 		priority: 1,
 		image: fixMyWishlist,
-		alt: 'Two Steam game cards side by side, Hades II and Subnautica 2, under the prompt "Which game do you want more?" and a progress bar.',
+		video: fixMyWishlistVideo,
+		alt: 'Two Steam game cards side by side, Star Birds and Parcel Simulator, under the prompt "Which game do you want more?" and a progress bar.',
 		hue: 205,
 	},
 	{
