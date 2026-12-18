@@ -95,6 +95,7 @@ export const projects: Project[] = [
 			url: 'https://fixmywishlist.zain.build',
 			host: 'fixmywishlist.zain.build',
 			label: 'Fix your wishlist',
+			icon: 'ranked',
 		},
 		stats: [
 			{ label: 'Source', value: 'Private' },
